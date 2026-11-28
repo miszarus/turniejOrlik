@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#7f1d1d">
-  <title>Menedżer Turnieju Darta</title>
+  <meta name="theme-color" content="#064e3b">
+  <title>Menedżer Turnieju Tenisa Stołowego</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <style>
     [x-cloak] { display: none !important; }
     html { -webkit-text-size-adjust: 100%; }
     body { overflow-x: hidden; }
-    button, input, select { min-height: 40px; }
-    .set-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:.5rem; }
+    button, input { min-height: 40px; }
+    .set-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
     .set-grid-five { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; }
     .set-tile { min-width:0; border:1px solid #e5e7eb; border-radius:.75rem; padding:.5rem; background:#f9fafb; }
-    .set-score { width:100%; min-width:0; text-align:center; border:1px solid #d1d5db; border-radius:.5rem; padding:.4rem .25rem; font-weight:700; background:white; }
+    .set-score { width:100%; min-width:0; text-align:center; border:1px solid #d1d5db; border-radius:.5rem; padding:.25rem; font-weight:700; }
     .set-score:disabled { background:#f3f4f6; color:#111827; opacity:1; }
     .table-scroll { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .table-scroll table { min-width:520px; }
@@ -30,29 +30,29 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 font-sans" x-data="dartsApp()" x-init="init()">
+<body class="bg-slate-100 min-h-screen text-slate-800 font-sans" x-data="tableTennisApp()" x-init="init()">
 
   <!-- Pasek administratora i synchronizacji -->
-  <div class="bg-red-950 text-white px-4 sm:px-8 py-3 shadow-md">
+  <div class="bg-emerald-950 text-white px-4 sm:px-8 py-3 shadow-md">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-sm">
-        <span class="text-lg">🎯</span>
+        <span class="text-lg">🏓</span>
         <span>Tryb:</span>
-        <strong :class="isAdmin ? 'text-red-300' : 'text-slate-300'" x-text="isAdmin ? 'Administrator – edycja' : 'Kibic – tylko odczyt'"></strong>
+        <strong :class="isAdmin ? 'text-emerald-300' : 'text-slate-300'" x-text="isAdmin ? 'Administrator – edycja' : 'Kibic – tylko odczyt'"></strong>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <span class="text-xs sm:text-sm text-red-100" aria-live="polite"><span class="sync-dot" :style="{background: syncColor}"></span><span x-text="syncMessage"></span></span>
-        <span x-show="!isAdmin" class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-red-100 whitespace-nowrap">Automatyczne odświeżanie co 10 s</span>
-        <button x-show="!isAdmin" @click="showLoginModal=true" class="bg-white text-red-950 hover:bg-red-50 px-4 py-2 rounded-lg font-bold text-sm">Zaloguj</button>
+        <span class="text-xs sm:text-sm text-emerald-100" aria-live="polite"><span class="sync-dot" :style="{background: syncColor}"></span><span x-text="syncMessage"></span></span>
+        <span x-show="!isAdmin" class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-emerald-100 whitespace-nowrap">Automatyczne odświeżanie co 10 s</span>
+        <button x-show="!isAdmin" @click="showLoginModal=true" class="bg-white text-emerald-950 hover:bg-emerald-50 px-4 py-2 rounded-lg font-bold text-sm">Zaloguj</button>
         <button x-show="isAdmin" @click="writeData()"
           :disabled="saveInProgress || (!hasUnsavedChanges && !dataMissing)"
-          :class="(hasUnsavedChanges || dataMissing) && !saveInProgress ? 'bg-amber-400 hover:bg-amber-300 text-red-950' : 'bg-slate-600 text-white opacity-70 cursor-not-allowed'"
+          :class="(hasUnsavedChanges || dataMissing) && !saveInProgress ? 'bg-amber-400 hover:bg-amber-300 text-emerald-950' : 'bg-slate-600 text-white opacity-70 cursor-not-allowed'"
           class="px-3 py-2 rounded-lg font-bold text-sm disabled:opacity-60 disabled:cursor-not-allowed">
           <span x-show="saveInProgress">Zapisywanie…</span>
           <span x-show="!saveInProgress && (hasUnsavedChanges || dataMissing)">Zapisz zmiany</span>
           <span x-show="!saveInProgress && !hasUnsavedChanges && !dataMissing">Zapisane</span>
         </button>
-        <button x-show="isAdmin" @click="changeGithubToken()" class="bg-red-800 hover:bg-red-700 px-3 py-2 rounded-lg font-semibold text-sm">Token API</button>
+        <button x-show="isAdmin" @click="changeGithubToken()" class="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-lg font-semibold text-sm">Token API</button>
         <button x-show="isAdmin" @click="logout()" class="bg-rose-700 hover:bg-rose-600 px-3 py-2 rounded-lg font-semibold text-sm">Wyloguj</button>
       </div>
     </div>
@@ -70,7 +70,7 @@
       <p x-show="loginError" class="text-rose-600 text-sm mt-3">Nieprawidłowy login lub hasło.</p>
       <div class="flex justify-end gap-2 mt-5">
         <button @click="showLoginModal=false" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Anuluj</button>
-        <button @click="tryLogin()" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold">Zaloguj</button>
+        <button @click="tryLogin()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Zaloguj</button>
       </div>
     </div>
   </div>
@@ -90,8 +90,8 @@
       </div>
       <div class="mt-4 sm:mt-5 pt-4 border-t border-slate-100 text-center">
         <p class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">📍 Turniej w Jarosławsku</p>
-        <h1 class="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-slate-900">Turniej Darta</h1>
-        <p class="mt-2 text-sm sm:text-base text-slate-500">Rejestracja zawodników, losowanie i drabinka pucharowa</p>
+        <h1 class="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-slate-900">Turniej Tenisa Stołowego</h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-500">Losowanie grup, wyniki setów i faza pucharowa</p>
       </div>
     </div>
   </header>
@@ -105,74 +105,29 @@
         <div class="text-3xl font-black text-slate-900 mt-1" x-text="players.length"></div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Format</div>
-        <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1" x-text="isDirectKnockout ? 'Puchar' : (groups.length ? groups.length + ' grupy' : 'Grupy')"></div>
+        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Grupy</div>
+        <div class="text-3xl font-black text-slate-900 mt-1" x-text="groups.length"></div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Mecze zakończone</div>
-        <div class="text-3xl font-black text-slate-900 mt-1" x-text="completedMatches"></div>
+        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Mecze grupowe</div>
+        <div class="text-3xl font-black text-slate-900 mt-1"><span x-text="completedGroupMatches"></span><span class="text-slate-400 text-lg font-semibold" x-text="' / ' + groupMatches.length"></span></div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Wolne losy</div>
-        <div class="text-3xl font-black text-red-700 mt-1" x-text="byeCount"></div>
+        <div class="text-xs uppercase tracking-wide text-slate-500 font-bold">Awans do pucharowej</div>
+        <div class="text-3xl font-black text-emerald-700 mt-1" x-text="groups.length * 2"></div>
       </div>
     </section>
 
     <!-- Zasady -->
-    <section class="bg-red-950 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+    <section class="bg-emerald-900 text-white rounded-2xl p-5 sm:p-6 shadow-md">
       <h2 class="text-lg font-extrabold">Zasady rozgrywek</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-sm">
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-red-200 text-xs uppercase font-bold">Faza grupowa</div><strong class="block text-lg mt-1" x-text="'Do ' + (settings.knockoutThreshold - 1) + ' zawodników' "></strong><span class="text-red-100">Grupy po 4–6 osób</span></div>
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-red-200 text-xs uppercase font-bold">Faza pucharowa</div><strong class="block text-lg mt-1" x-text="'Od ' + settings.knockoutThreshold + ' zawodników'"></strong><span class="text-red-100">Bezpośrednia drabinka</span></div>
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-red-200 text-xs uppercase font-bold">Mecze grupowe</div><strong class="block text-lg mt-1" x-text="groupSetLabel + ' – do ' + groupWinsNeeded + ' wygranych'"></strong><span class="text-red-100">Ustawienie turnieju</span></div>
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-red-200 text-xs uppercase font-bold">Mecze pucharowe</div><strong class="block text-lg mt-1" x-text="knockoutSetLabel + ' – do ' + knockoutWinsNeeded + ' wygranych'"></strong><span class="text-red-100">Wolne losy przy niepełnej drabince</span></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-emerald-200 text-xs uppercase font-bold">Grupy</div><strong class="block text-lg mt-1">4–6 zawodników</strong><span class="text-emerald-100">Losowanie automatyczne</span></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-emerald-200 text-xs uppercase font-bold">Mecz grupowy</div><strong class="block text-lg mt-1">Do 2 wygranych setów</strong><span class="text-emerald-100">Maksymalnie 3 sety</span></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-emerald-200 text-xs uppercase font-bold">Jeden set</div><strong class="block text-lg mt-1">Do 11 punktów</strong><span class="text-emerald-100">Przewaga minimum 2 punktów</span></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-emerald-200 text-xs uppercase font-bold">Faza pucharowa</div><strong class="block text-lg mt-1">Do 3 wygranych setów</strong><span class="text-emerald-100">Maksymalnie 5 setów</span></div>
       </div>
-      <p class="text-xs text-red-100 mt-4" x-text="'Przy liczbie zawodników poniżej progu z każdej grupy awansuje dwóch najlepszych. Od ' + settings.knockoutThreshold + ' zawodników wszyscy trafiają bezpośrednio do drabinki pucharowej.'"></p>
-      <p class="text-xs text-red-100 mt-2">System zapisuje zwycięzcę każdego seta. Nie oblicza punktacji 501 ani zakończenia lega przez double-out.</p>
-    </section>
-
-    <!-- Ustawienia turnieju -->
-    <section x-show="isAdmin" class="bg-white rounded-2xl shadow-sm border border-red-200 p-5 sm:p-6" x-cloak>
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Ustawienia turnieju</h2>
-          <p class="text-sm text-slate-500 mt-1">Zmień próg fazy pucharowej oraz liczbę setów w obu fazach.</p>
-        </div>
-        <span class="text-xs font-bold rounded-full px-3 py-1 bg-red-100 text-red-800 w-fit">Tylko administrator</span>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <label class="block">
-          <span class="block text-sm font-bold text-slate-700 mb-1">Faza pucharowa od ilu zawodników?</span>
-          <input type="number" min="4" max="256" step="1" x-model.number="settingsDraft.knockoutThreshold" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none">
-          <span class="block text-xs text-slate-500 mt-1">Od tej liczby turniej rozpoczyna się bezpośrednio od drabinki. Domyślnie: 19.</span>
-        </label>
-        <label class="block">
-          <span class="block text-sm font-bold text-slate-700 mb-1">Maksymalna liczba setów – grupy</span>
-          <select x-model.number="settingsDraft.groupMaxSets" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none">
-            <option value="1">1 set – do 1 wygranej</option>
-            <option value="3">3 sety – do 2 wygranych</option>
-            <option value="5">5 setów – do 3 wygranych</option>
-            <option value="7">7 setów – do 4 wygranych</option>
-            <option value="9">9 setów – do 5 wygranych</option>
-          </select>
-          <span class="block text-xs text-slate-500 mt-1">Mecz kończy się po zdobyciu większości setów.</span>
-        </label>
-        <label class="block">
-          <span class="block text-sm font-bold text-slate-700 mb-1">Maksymalna liczba setów – puchar</span>
-          <select x-model.number="settingsDraft.knockoutMaxSets" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none">
-            <option value="1">1 set – do 1 wygranej</option>
-            <option value="3">3 sety – do 2 wygranych</option>
-            <option value="5">5 setów – do 3 wygranych</option>
-            <option value="7">7 setów – do 4 wygranych</option>
-            <option value="9">9 setów – do 5 wygranych</option>
-          </select>
-          <span class="block text-xs text-slate-500 mt-1">Ustawienie obowiązuje we wszystkich rundach pucharowych.</span>
-        </label>
-      </div>
-      <div class="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
-        <button @click="applySettings()" :disabled="!settingsDraftValid || !settingsDraftChanged" class="px-5 py-2.5 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 disabled:opacity-40 disabled:cursor-not-allowed">Zastosuj ustawienia</button>
-        <p class="text-xs text-slate-500">Po zastosowaniu kliknij „Zapisz zmiany” u góry strony, aby opublikować ustawienia dla kibiców.</p>
-      </div>
+      <p class="text-xs text-emerald-100 mt-4">Z każdej grupy awansuje dwóch najlepszych zawodników. Przy liczbie kwalifikujących się osób niebędącej potęgą dwójki drabinka przydzieli wolne losy.</p>
     </section>
 
     <!-- Lista uczestników -->
@@ -180,14 +135,14 @@
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-5">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">1. Lista zawodników</h2>
-          <p class="text-sm text-slate-500 mt-1" x-text="'Wpisz imię i nazwisko każdego uczestnika. Do ' + (settings.knockoutThreshold - 1) + ' osób system losuje grupy, od ' + settings.knockoutThreshold + ' tworzy od razu drabinkę.'"></p>
+          <p class="text-sm text-slate-500 mt-1">Wpisz imię i nazwisko każdego uczestnika. Losowanie wykonasz po dodaniu wszystkich osób.</p>
         </div>
-        <span x-show="isAdmin" class="text-xs font-bold rounded-full px-3 py-1 bg-red-100 text-red-800 w-fit">Tryb edycji</span>
+        <span x-show="isAdmin" class="text-xs font-bold rounded-full px-3 py-1 bg-emerald-100 text-emerald-800 w-fit">Tryb edycji</span>
       </div>
 
       <form x-show="isAdmin" @submit.prevent="addPlayer()" class="flex flex-col sm:flex-row gap-2 mb-4">
-        <input type="text" x-model="newPlayerName" maxlength="100" placeholder="Imię i nazwisko zawodnika" class="flex-1 border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-red-500 focus:outline-none">
-        <button type="submit" class="bg-red-700 hover:bg-red-800 text-white rounded-xl px-5 py-2 font-bold">+ Dodaj zawodnika</button>
+        <input type="text" x-model="newPlayerName" maxlength="100" placeholder="Imię i nazwisko zawodnika" class="flex-1 border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl px-5 py-2 font-bold">+ Dodaj zawodnika</button>
       </form>
 
       <div x-show="players.length===0" class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-slate-500">
@@ -206,14 +161,14 @@
       <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <div class="text-sm" :class="groupPlan.valid ? 'text-slate-600' : 'text-amber-700'">
           <strong x-text="groupPlan.message"></strong>
-          <span x-show="groupPlan.valid" class="block text-xs text-slate-500 mt-1" x-text="groupPlan.sizes.length ? 'Plan: ' + groupPlan.sizes.map((size,i) => 'Grupa ' + groupLabel(i) + ' – ' + size).join(', ') : (groupPlan.mode === 'knockout' ? 'Bezpośrednia drabinka pucharowa z wolnymi losami.' : '')"></span>
+          <span x-show="groupPlan.valid" class="block text-xs text-slate-500 mt-1" x-text="groupPlan.sizes.length ? 'Plan: ' + groupPlan.sizes.map((size,i) => 'Grupa ' + groupLabel(i) + ' – ' + size).join(', ') : ''"></span>
         </div>
         <div class="flex flex-wrap gap-2" x-show="isAdmin">
-          <button @click="drawTournament()" :disabled="!groupPlan.valid || players.length<4" class="px-5 py-2.5 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 disabled:opacity-40 disabled:cursor-not-allowed"><span x-text="groupPlan.mode === 'knockout' ? '🎯 Losuj drabinkę pucharową' : '🎲 Losuj grupy'"></span></button>
-          <button x-show="groups.length>0 || knockoutRounds.length>0" @click="resetTournament()" class="px-4 py-2.5 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Resetuj losowanie</button>
+          <button @click="drawGroups()" :disabled="!groupPlan.valid || players.length<4" class="px-5 py-2.5 rounded-xl font-bold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed">🎲 Losuj grupy</button>
+          <button x-show="groups.length>0" @click="resetGroups()" class="px-4 py-2.5 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Resetuj losowanie</button>
         </div>
       </div>
-      <p x-show="players.length===7 && players.length < settings.knockoutThreshold" class="mt-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Przy 7 zawodnikach nie da się utworzyć grup po 4–6 osób. Dodaj ósmego zawodnika albo zmień próg rozpoczęcia fazy pucharowej.</p>
+      <p x-show="players.length===7" class="mt-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Przy 7 zawodnikach nie da się utworzyć grup liczących od 4 do 6 osób. Dodaj ósmego zawodnika, aby utworzyć dwie grupy po 4 osoby, albo usuń jednego, aby rozegrać jedną grupę 6-osobową.</p>
     </section>
 
     <!-- Grupy i mecze -->
@@ -221,9 +176,9 @@
       <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-2">
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">2. Faza grupowa</h2>
-          <p class="text-sm text-slate-500 mt-1" x-text="'Każdy zawodnik rozgrywa mecz z każdym w swojej grupie. Mecz trwa maksymalnie ' + groupMaxSets + (groupMaxSets === 1 ? ' set – wygrywa pierwszy zawodnik, który zdobędzie 1 set.' : ' setów – wygrywa pierwszy zawodnik, który zdobędzie ' + groupWinsNeeded + ' setów.')"></p>
+          <p class="text-sm text-slate-500 mt-1">Każdy zawodnik rozgrywa mecz z każdym w swojej grupie.</p>
         </div>
-        <span class="text-sm font-bold text-red-700" x-text="allGroupsComplete ? 'Wszystkie grupy zakończone' : 'W trakcie rozgrywek'"></span>
+        <span class="text-sm font-bold text-emerald-700" x-text="allGroupsComplete ? 'Wszystkie grupy zakończone' : 'W trakcie rozgrywek'"></span>
       </div>
 
       <template x-for="group in groups" :key="group.id">
@@ -239,31 +194,32 @@
             <div>
               <div class="flex items-center justify-between mb-3">
                 <h4 class="font-extrabold text-slate-800">Tabela grupy</h4>
-                <span class="text-xs text-red-700 font-bold">Awans: 1. i 2. miejsce</span>
+                <span class="text-xs text-emerald-700 font-bold">Awans: 1. i 2. miejsce</span>
               </div>
               <div class="table-scroll rounded-xl border border-slate-200">
                 <table class="text-sm text-left">
-                  <thead class="bg-red-800 text-white">
+                  <thead class="bg-emerald-800 text-white">
                     <tr>
-                      <th class="p-2 text-center">#</th><th class="p-2">Zawodnik</th><th class="p-2 text-center">M</th><th class="p-2 text-center">W</th><th class="p-2 text-center">P</th><th class="p-2 text-center">Sety</th>
+                      <th class="p-2 text-center">#</th><th class="p-2">Zawodnik</th><th class="p-2 text-center">M</th><th class="p-2 text-center">W</th><th class="p-2 text-center">P</th><th class="p-2 text-center">Sety</th><th class="p-2 text-center">Pkt</th>
                     </tr>
                   </thead>
                   <tbody>
                     <template x-for="(row,index) in getGroupStandings(group.id)" :key="row.playerId">
-                      <tr class="border-t" :class="index<2 ? 'bg-red-50' : 'bg-white'">
+                      <tr class="border-t" :class="index<2 ? 'bg-emerald-50' : 'bg-white'">
                         <td class="p-2 text-center font-bold" x-text="index+1"></td>
                         <td class="p-2 font-semibold whitespace-nowrap" x-text="row.name"></td>
                         <td class="p-2 text-center" x-text="row.played"></td>
-                        <td class="p-2 text-center font-bold text-red-700" x-text="row.wins"></td>
+                        <td class="p-2 text-center font-bold text-emerald-700" x-text="row.wins"></td>
                         <td class="p-2 text-center" x-text="row.losses"></td>
                         <td class="p-2 text-center whitespace-nowrap" x-text="row.setsFor + ':' + row.setsAgainst"></td>
+                        <td class="p-2 text-center whitespace-nowrap" x-text="row.pointsFor + ':' + row.pointsAgainst"></td>
                       </tr>
                     </template>
                   </tbody>
                 </table>
               </div>
-              <p class="text-xs text-slate-500 mt-2">Kolejność: wygrane mecze, różnica setów, liczba wygranych setów.</p>
-              <div x-show="isGroupComplete(group.id)" class="mt-3 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800">
+              <p class="text-xs text-slate-500 mt-2">Kolejność: wygrane mecze, różnica setów, różnica małych punktów.</p>
+              <div x-show="isGroupComplete(group.id)" class="mt-3 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800">
                 <strong>Awans do fazy pucharowej:</strong>
                 <span x-text="getGroupStandings(group.id).slice(0,2).map(row => row.name).join(' oraz ')"></span>
               </div>
@@ -279,17 +235,17 @@
                         <div class="text-sm font-extrabold text-slate-800" x-text="getPlayerName(match.player1Id) + '  –  ' + getPlayerName(match.player2Id)"></div>
                         <div class="text-xs text-slate-500" x-text="'Mecz ' + (index+1)"></div>
                       </div>
-                      <span class="text-xs font-bold rounded-full px-3 py-1 w-fit" :class="getMatchResult(match,groupWinsNeeded).complete ? 'bg-red-100 text-red-800' : (getMatchResult(match,groupWinsNeeded).invalid ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-600')" x-text="getMatchSummary(match,groupWinsNeeded)"></span>
+                      <span class="text-xs font-bold rounded-full px-3 py-1 w-fit" :class="getMatchResult(match,2).complete ? 'bg-emerald-100 text-emerald-800' : (getMatchResult(match,2).invalid ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-600')" x-text="getMatchSummary(match,2)"></span>
                     </div>
                     <div class="set-grid">
                       <template x-for="(set,setIndex) in match.sets" :key="setIndex">
                         <div class="set-tile">
                           <div class="text-[11px] font-extrabold text-slate-500 uppercase text-center mb-2" x-text="'Set ' + (setIndex+1)"></div>
-                          <select x-model="set.winner" @change="saveData()" :disabled="!isSetEditable(match, setIndex, groupWinsNeeded)" class="set-score text-xs sm:text-sm" :aria-label="'Zwycięzca seta ' + (setIndex+1)">
-                            <option value="">Nie rozegrano</option>
-                            <option value="1" x-text="getPlayerName(match.player1Id)"></option>
-                            <option value="2" x-text="getPlayerName(match.player2Id)"></option>
-                          </select>
+                          <div class="flex items-center gap-1">
+                            <input type="number" min="0" max="99" x-model.number="set.a" @input="saveData()" :disabled="!isAdmin" class="set-score" aria-label="Punkty pierwszego zawodnika">
+                            <span class="text-slate-400 font-bold">:</span>
+                            <input type="number" min="0" max="99" x-model.number="set.b" @input="saveData()" :disabled="!isAdmin" class="set-score" aria-label="Punkty drugiego zawodnika">
+                          </div>
                           <div class="text-[10px] text-center text-slate-400 mt-1" x-text="getSetStatus(set)"></div>
                         </div>
                       </template>
@@ -307,7 +263,7 @@
           <h3 class="font-extrabold text-slate-900">3. Awans do fazy pucharowej</h3>
           <p class="text-sm text-slate-500 mt-1" x-text="allGroupsComplete ? 'Wszystkie mecze zakończone. Możesz utworzyć drabinkę dla dwóch najlepszych osób z każdej grupy.' : 'Uzupełnij wyniki wszystkich meczów grupowych, aby wyznaczyć osoby awansujące.'"></p>
         </div>
-        <button x-show="isAdmin" @click="generateKnockout()" :disabled="!allGroupsComplete" class="shrink-0 bg-red-700 hover:bg-red-800 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-5 py-3 font-bold">
+        <button x-show="isAdmin" @click="generateKnockout()" :disabled="!allGroupsComplete" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-5 py-3 font-bold">
           <span x-text="knockoutRounds.length ? 'Odśwież drabinkę' : 'Utwórz fazę pucharową'"></span>
         </button>
       </div>
@@ -319,22 +275,22 @@
     <!-- Faza pucharowa -->
     <section x-show="knockoutRounds.length>0" class="space-y-5" x-cloak>
       <div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" x-text="groups.length ? '4. Faza pucharowa' : '2. Bezpośrednia faza pucharowa'"></h2>
-        <p class="text-sm text-slate-500 mt-1" x-text="groups.length ? ('Awansują dwaj najlepsi zawodnicy z każdej grupy. Mecz trwa do ' + knockoutWinsNeeded + ' wygranych setów (maksymalnie ' + knockoutMaxSets + ').') : ('Wszyscy zawodnicy grają w drabince od pierwszej rundy. Mecz trwa do ' + knockoutWinsNeeded + ' wygranych setów (maksymalnie ' + knockoutMaxSets + '). Wolne losy są przydzielane automatycznie.'))"></p>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">4. Faza pucharowa</h2>
+        <p class="text-sm text-slate-500 mt-1">Mecze rozgrywane do trzech wygranych setów. Zwycięzcy przechodzą do kolejnej rundy.</p>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
         <template x-for="round in knockoutRounds" :key="round.id">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="bg-red-800 text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between gap-2">
               <h3 class="font-extrabold" x-text="round.title"></h3>
-              <span class="text-xs text-red-100" x-text="round.matches.length + (round.matches.length===1 ? ' mecz' : ' meczów')"></span>
+              <span class="text-xs text-emerald-100" x-text="round.matches.length + (round.matches.length===1 ? ' mecz' : ' meczów')"></span>
             </div>
             <div class="p-3 sm:p-4 space-y-3">
               <template x-for="(match,index) in round.matches" :key="match.id">
                 <article class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
                   <div class="flex items-start justify-between gap-2 mb-3">
                     <span class="text-xs font-bold text-slate-500" x-text="'Mecz ' + (index+1)"></span>
-                    <span class="text-xs font-bold rounded-full px-2.5 py-1" :class="getKnockoutMatchResult(match).bye ? 'bg-amber-100 text-amber-800' : (getKnockoutMatchResult(match).complete ? 'bg-red-100 text-red-800' : 'bg-slate-200 text-slate-600')" x-text="getKnockoutSummary(match)"></span>
+                    <span class="text-xs font-bold rounded-full px-2.5 py-1" :class="getKnockoutMatchResult(match).bye ? 'bg-amber-100 text-amber-800' : (getKnockoutMatchResult(match).complete ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600')" x-text="getKnockoutSummary(match)"></span>
                   </div>
                   <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-3">
                     <div class="font-bold text-sm min-w-0 break-words" x-text="getKnockoutSlotName(match.side1)"></div>
@@ -342,15 +298,15 @@
                     <div class="font-bold text-sm min-w-0 break-words text-right" x-text="getKnockoutSlotName(match.side2)"></div>
                   </div>
                   <div x-show="getKnockoutMatchResult(match).bye" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">Wolny los – zawodnik przechodzi automatycznie do kolejnej rundy.</div>
-                  <div x-show="getKnockoutMatchReady(match)" class="set-grid">
+                  <div x-show="getKnockoutMatchReady(match)" class="set-grid-five">
                     <template x-for="(set,setIndex) in match.sets" :key="setIndex">
                       <div class="set-tile">
                         <div class="text-[11px] font-extrabold text-slate-500 uppercase text-center mb-2" x-text="'Set ' + (setIndex+1)"></div>
-                        <select x-model="set.winner" @change="saveData()" :disabled="!isSetEditable(match, setIndex, knockoutWinsNeeded)" class="set-score text-xs sm:text-sm" :aria-label="'Zwycięzca seta ' + (setIndex+1)">
-                          <option value="">Nie rozegrano</option>
-                          <option value="1" x-text="getKnockoutSlotName(match.side1)"></option>
-                          <option value="2" x-text="getKnockoutSlotName(match.side2)"></option>
-                        </select>
+                        <div class="flex items-center gap-1">
+                          <input type="number" min="0" max="99" x-model.number="set.a" @input="saveData()" :disabled="!isAdmin" class="set-score" aria-label="Punkty pierwszego zawodnika">
+                          <span class="text-slate-400 font-bold">:</span>
+                          <input type="number" min="0" max="99" x-model.number="set.b" @input="saveData()" :disabled="!isAdmin" class="set-score" aria-label="Punkty drugiego zawodnika">
+                        </div>
                         <div class="text-[10px] text-center text-slate-400 mt-1" x-text="getSetStatus(set)"></div>
                       </div>
                     </template>
@@ -362,25 +318,26 @@
           </div>
         </template>
       </div>
-      <div x-show="tournamentWinner" class="bg-gradient-to-r from-red-950 to-red-800 text-white rounded-2xl p-7 text-center shadow-lg">
+      <div x-show="tournamentWinner" class="bg-gradient-to-r from-emerald-950 to-emerald-800 text-white rounded-2xl p-7 text-center shadow-lg">
         <div class="text-5xl mb-2">🏆</div>
-        <div class="uppercase tracking-[.2em] text-red-200 text-xs font-bold">Zwycięzca turnieju</div>
+        <div class="uppercase tracking-[.2em] text-emerald-200 text-xs font-bold">Zwycięzca turnieju</div>
         <div class="text-2xl sm:text-3xl font-black mt-2" x-text="tournamentWinner"></div>
       </div>
     </section>
 
-    <footer class="text-center text-xs text-slate-400 py-3">Menedżer Turnieju Darta • Turniej w Jarosławsku • dane synchronizowane między użytkownikami</footer>
+    <footer class="text-center text-xs text-slate-400 py-3">Menedżer Turnieju Tenisa Stołowego • Turniej w Jarosławsku • dane synchronizowane między użytkownikami</footer>
   </main>
 
   <script>
-    // Wspólny zapis w istniejącym publicznym Gist. Plik dart.json jest odrębny od danych innych turniejów.
+    // Wspólny zapis w istniejącym publicznym Gist. Plik tenis-stolowy.json
+    // jest osobny, dlatego dotychczasowe dane turnieju piłkarskiego pozostają bez zmian.
     const GIST_ID = 'ac59df4b5ea4bdd1a14f36baf4bab039';
     const GIST_OWNER = 'miszarus';
-    const GIST_FILENAME = 'dart.json';
+    const GIST_FILENAME = 'tenis-stolowy.json';
     const GIST_RAW_URL = `https://gist.githubusercontent.com/${GIST_OWNER}/${GIST_ID}/raw/${GIST_FILENAME}`;
     const GITHUB_TOKEN_STORAGE_KEY = 'orlik_github_gist_token';
 
-    function dartsApp() {
+    function tableTennisApp() {
       return {
         isAdmin: false,
         showLoginModal: false,
@@ -389,8 +346,6 @@
         loginError: false,
         newPlayerName: '',
         players: [],
-        settings: { knockoutThreshold: 19, groupMaxSets: 3, knockoutMaxSets: 3 },
-        settingsDraft: { knockoutThreshold: 19, groupMaxSets: 3, knockoutMaxSets: 3 },
         groups: [],
         groupMatches: [],
         knockoutRounds: [],
@@ -436,82 +391,10 @@
           document.addEventListener('visibilitychange', this.visibilityHandler);
         },
 
-        get groupMaxSets() {
-          return Number(this.settings.groupMaxSets) || 3;
-        },
-
-        get knockoutMaxSets() {
-          return Number(this.settings.knockoutMaxSets) || 3;
-        },
-
-        get groupWinsNeeded() {
-          return Math.floor(this.groupMaxSets / 2) + 1;
-        },
-
-        get knockoutWinsNeeded() {
-          return Math.floor(this.knockoutMaxSets / 2) + 1;
-        },
-
-        get groupSetLabel() {
-          return this.groupMaxSets === 1 ? '1 set' : (this.groupMaxSets === 3 ? '3 sety' : `${this.groupMaxSets} setów`);
-        },
-
-        get knockoutSetLabel() {
-          return this.knockoutMaxSets === 1 ? '1 set' : (this.knockoutMaxSets === 3 ? '3 sety' : `${this.knockoutMaxSets} setów`);
-        },
-
-        get settingsDraftValid() {
-          const threshold = Number(this.settingsDraft.knockoutThreshold);
-          return Number.isInteger(threshold) && threshold >= 4 && threshold <= 256 &&
-            [1, 3, 5, 7, 9].includes(Number(this.settingsDraft.groupMaxSets)) &&
-            [1, 3, 5, 7, 9].includes(Number(this.settingsDraft.knockoutMaxSets));
-        },
-
-        get settingsDraftChanged() {
-          return Number(this.settingsDraft.knockoutThreshold) !== Number(this.settings.knockoutThreshold) ||
-            Number(this.settingsDraft.groupMaxSets) !== Number(this.settings.groupMaxSets) ||
-            Number(this.settingsDraft.knockoutMaxSets) !== Number(this.settings.knockoutMaxSets);
-        },
-
-        normalizeSettings(raw = {}) {
-          const allowed = [1, 3, 5, 7, 9];
-          const threshold = Number(raw.knockoutThreshold);
-          const groupMaxSets = Number(raw.groupMaxSets);
-          const knockoutMaxSets = Number(raw.knockoutMaxSets);
-          return {
-            knockoutThreshold: Number.isInteger(threshold) && threshold >= 4 && threshold <= 256 ? threshold : 19,
-            groupMaxSets: allowed.includes(groupMaxSets) ? groupMaxSets : 3,
-            knockoutMaxSets: allowed.includes(knockoutMaxSets) ? knockoutMaxSets : 3
-          };
-        },
-
-        applySettings() {
-          if (!this.isAdmin || !this.settingsDraftValid || !this.settingsDraftChanged) return;
-          const nextSettings = this.normalizeSettings(this.settingsDraft);
-          if (this.groups.length || this.knockoutRounds.length) {
-            if (!window.confirm('Zmiana ustawień unieważni obecne losowanie, drabinkę i wpisane wyniki. Lista zawodników pozostanie. Kontynuować?')) {
-              this.settingsDraft = { ...this.settings };
-              return;
-            }
-            this.clearDrawData();
-          }
-          this.settings = nextSettings;
-          this.settingsDraft = { ...nextSettings };
-          this.saveData();
-          this.syncMessage = 'Ustawienia zmienione – kliknij „Zapisz zmiany”, aby je opublikować';
-          this.syncColor = '#f59e0b';
-        },
-
         get groupPlan() {
           const count = this.players.filter(player => player.name && player.name.trim()).length;
-          const threshold = this.settings.knockoutThreshold;
-          if (count >= threshold) {
-            const size = 2 ** Math.ceil(Math.log2(count));
-            const byes = size - count;
-            return { valid: true, mode: 'knockout', sizes: [], message: `${count} zawodników – bezpośrednia drabinka pucharowa${byes ? ` z ${byes} wolnymi losami` : ''}.` };
-          }
-          if (count < 4) return { valid: false, mode: 'groups', sizes: [], message: 'Do losowania potrzeba co najmniej 4 zawodników.' };
-          if (count === 7) return { valid: false, mode: 'groups', sizes: [], message: '7 zawodników nie można podzielić na grupy 4–6 osobowe.' };
+          if (count < 4) return { valid: false, sizes: [], message: 'Do losowania potrzeba co najmniej 4 zawodników.' };
+          if (count === 7) return { valid: false, sizes: [], message: '7 zawodników nie można podzielić na grupy 4–6 osobowe.' };
           const groupCount = count <= 6 ? 1 : Math.floor(count / 4);
           const base = Math.floor(count / groupCount);
           const remainder = count % groupCount;
@@ -519,7 +402,6 @@
           const valid = sizes.every(size => size >= 4 && size <= 6);
           return {
             valid,
-            mode: 'groups',
             sizes,
             message: valid ? `Można utworzyć ${groupCount} ${groupCount === 1 ? 'grupę' : 'grupy'} – łącznie ${count} zawodników.` : 'Nie można utworzyć grup o wielkości od 4 do 6 osób.'
           };
@@ -530,35 +412,15 @@
         },
 
         get completedGroupMatches() {
-          return this.groupMatches.filter(match => this.getMatchResult(match, this.groupWinsNeeded).complete).length;
-        },
-
-        get isDirectKnockout() {
-          return this.players.filter(player => player.name && player.name.trim()).length >= this.settings.knockoutThreshold;
-        },
-
-        get completedMatches() {
-          const groupDone = this.groupMatches.filter(match => this.getMatchResult(match, this.groupWinsNeeded).complete).length;
-          const knockoutDone = this.knockoutRounds.reduce((total, round) => total + round.matches.filter(match => {
-            const result = this.getKnockoutMatchResult(match);
-            return result.complete && !result.bye;
-          }).length, 0);
-          return groupDone + knockoutDone;
-        },
-
-        get byeCount() {
-          return this.knockoutRounds.length ? this.knockoutRounds[0].matches.filter(match => this.getKnockoutMatchResult(match).bye).length : 0;
+          return this.groupMatches.filter(match => this.getMatchResult(match, 2).complete).length;
         },
 
         get currentQualifiedIds() {
-          if (this.groups.length) return this.allGroupsComplete ? this.getQualifiedPlayers().map(player => player.playerId) : [];
-          if (this.isDirectKnockout) return this.players.filter(player => player.name && player.name.trim()).map(player => player.id);
-          return [];
+          return this.allGroupsComplete ? this.getQualifiedPlayers().map(player => player.id) : [];
         },
 
         get bracketOutdated() {
-          if (!this.knockoutRounds.length) return false;
-          if (this.groups.length && !this.allGroupsComplete) return false;
+          if (!this.knockoutRounds.length || !this.allGroupsComplete) return false;
           return JSON.stringify(this.currentQualifiedIds) !== JSON.stringify(this.qualifiersAtDraw);
         },
 
@@ -581,7 +443,7 @@
         },
 
         makeEmptySets(count) {
-          return Array.from({ length: count }, () => ({ winner: '' }));
+          return Array.from({ length: count }, () => ({ a: '', b: '' }));
         },
 
         shuffle(items) {
@@ -610,8 +472,8 @@
             window.alert('Taki zawodnik znajduje się już na liście.');
             return;
           }
-          if ((this.groups.length || this.knockoutRounds.length) && !window.confirm('Dodanie zawodnika unieważni dotychczasowe losowanie i wyniki. Dodać zawodnika i rozpocząć losowanie od nowa?')) return;
-          if (this.groups.length || this.knockoutRounds.length) this.clearDrawData();
+          if (this.groups.length && !window.confirm('Dodanie zawodnika unieważni dotychczasowe losowanie i wyniki. Dodać zawodnika i rozpocząć losowanie od nowa?')) return;
+          if (this.groups.length) this.clearDrawData();
           this.players.push({ id: this.makeId(), name });
           this.newPlayerName = '';
           this.saveData();
@@ -619,8 +481,8 @@
 
         removePlayer(playerId) {
           if (!this.isAdmin) return;
-          if ((this.groups.length || this.knockoutRounds.length) && !window.confirm('Usunięcie zawodnika unieważni dotychczasowe losowanie i wszystkie wyniki. Kontynuować?')) return;
-          if (this.groups.length || this.knockoutRounds.length) this.clearDrawData();
+          if (this.groups.length && !window.confirm('Usunięcie zawodnika unieważni dotychczasowe grupy i wszystkie wyniki. Kontynuować?')) return;
+          if (this.groups.length) this.clearDrawData();
           this.players = this.players.filter(player => player.id !== playerId);
           this.saveData();
         },
@@ -632,27 +494,17 @@
           this.qualifiersAtDraw = [];
         },
 
-        resetTournament() {
+        resetGroups() {
           if (!this.isAdmin) return;
           if (!window.confirm('Resetować losowanie? Wszystkie wyniki grupowe i pucharowe zostaną usunięte, lista zawodników pozostanie.')) return;
           this.clearDrawData();
           this.saveData();
         },
 
-        drawTournament() {
+        drawGroups() {
           if (!this.isAdmin || !this.groupPlan.valid) return;
-          if ((this.groups.length || this.knockoutRounds.length) && !window.confirm('Wykonać nowe losowanie? Dotychczasowe grupy, drabinka i wyniki zostaną zastąpione.')) return;
-          this.clearDrawData();
+          if (this.groups.length && !window.confirm('Wykonać nowe losowanie? Dotychczasowe grupy i wyniki zostaną zastąpione.')) return;
           const roster = this.players.filter(player => player.name && player.name.trim());
-          if (this.groupPlan.mode === 'knockout') {
-            this.generateDirectKnockout(roster);
-          } else {
-            this.createGroups(roster);
-          }
-          this.saveData();
-        },
-
-        createGroups(roster) {
           const sizes = this.groupPlan.sizes;
           const shuffled = this.shuffle(roster);
           let offset = 0;
@@ -670,68 +522,14 @@
                   groupId: group.id,
                   player1Id: group.playerIds[i],
                   player2Id: group.playerIds[j],
-                  sets: this.makeEmptySets(this.groupMaxSets)
+                  sets: this.makeEmptySets(3)
                 });
               }
             }
           });
-        },
-
-        generateDirectKnockout(roster) {
-          const shuffled = this.shuffle(roster);
-          const count = shuffled.length;
-          const bracketSize = 2 ** Math.ceil(Math.log2(count));
-          const firstRoundMatches = bracketSize / 2;
-          const playedMatchesNeeded = count - firstRoundMatches;
-          const pairings = [];
-
-          // Minimalna liczba faktycznych meczów w rundzie wstępnej.
-          // Pozostali zawodnicy dostają losowe wolne losy, aby utworzyć pełną drabinkę.
-          for (let index = 0; index < playedMatchesNeeded; index++) {
-            pairings.push({ player1: shuffled[index * 2], player2: shuffled[index * 2 + 1] });
-          }
-          for (let index = playedMatchesNeeded * 2; index < count; index++) {
-            pairings.push({ player1: shuffled[index], player2: null });
-          }
-
-          const firstMatches = this.shuffle(pairings).map((pair, index) => ({
-            id: this.makeId(),
-            number: index + 1,
-            roundTitle: bracketSize > count ? 'Runda wstępna' : this.roundTitle(bracketSize),
-            roundIndex: 0,
-            side1: pair.player1 ? { type: 'player', playerId: pair.player1.id } : null,
-            side2: pair.player2 ? { type: 'player', playerId: pair.player2.id } : null,
-            sets: this.makeEmptySets(this.knockoutMaxSets)
-          }));
-
-          const rounds = [{
-            id: this.makeId(),
-            title: bracketSize > count ? `Runda wstępna • ${bracketSize - count} wolnych losów` : this.roundTitle(bracketSize),
-            matches: firstMatches
-          }];
-          let previous = firstMatches;
-          let remainingSlots = bracketSize;
-          let roundIndex = 1;
-          while (previous.length > 1) {
-            const matches = [];
-            for (let index = 0; index < previous.length; index += 2) {
-              matches.push({
-                id: this.makeId(),
-                number: matches.length + 1,
-                roundTitle: this.roundTitle(remainingSlots / 2),
-                roundIndex,
-                side1: { type: 'winner', matchId: previous[index].id },
-                side2: { type: 'winner', matchId: previous[index + 1].id },
-                sets: this.makeEmptySets(this.knockoutMaxSets)
-              });
-            }
-            remainingSlots /= 2;
-            rounds.push({ id: this.makeId(), title: this.roundTitle(remainingSlots), matches });
-            previous = matches;
-            roundIndex++;
-          }
-          this.knockoutRounds = rounds;
-          this.qualifiersAtDraw = roster.map(player => player.id);
+          this.knockoutRounds = [];
+          this.qualifiersAtDraw = [];
+          this.saveData();
         },
 
         getGroupMatches(groupId) {
@@ -739,26 +537,25 @@
         },
 
         getSetResult(set) {
-          const rawWinner = set && set.winner;
-          if (rawWinner === '' || rawWinner === null || rawWinner === undefined) return { status: 'empty' };
-          const winner = Number(rawWinner);
-          if (winner !== 1 && winner !== 2) return { status: 'invalid' };
-          return { status: 'valid', winner };
+          const rawA = set && set.a;
+          const rawB = set && set.b;
+          if (rawA === '' || rawA === null || rawA === undefined || rawB === '' || rawB === null || rawB === undefined) {
+            return { status: (rawA === '' && rawB === '') || (rawA == null && rawB == null) ? 'empty' : 'partial' };
+          }
+          const a = Number(rawA);
+          const b = Number(rawB);
+          if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b < 0 || a === b || Math.max(a, b) < 11 || Math.abs(a - b) < 2) {
+            return { status: 'invalid' };
+          }
+          return { status: 'valid', a, b, winner: a > b ? 1 : 2 };
         },
 
         getSetStatus(set) {
           const result = this.getSetResult(set);
           if (result.status === 'empty') return 'Do rozegrania';
-          if (result.status === 'invalid') return 'Wybierz zwycięzcę';
-          return 'Set rozstrzygnięty';
-        },
-
-        isSetEditable(match, setIndex, winsNeeded = 2) {
-          if (!this.isAdmin) return false;
-          if (setIndex === 0) return true;
-          const previousSets = (match.sets || []).slice(0, setIndex);
-          if (previousSets.some(set => this.getSetResult(set).status !== 'valid')) return false;
-          return !this.getMatchResult({ sets: previousSets }, winsNeeded).complete;
+          if (result.status === 'partial') return 'Uzupełnij wynik';
+          if (result.status === 'invalid') return 'Do 11, przewaga 2';
+          return 'Set zakończony';
         },
 
         getMatchResult(match, winsNeeded) {
@@ -775,7 +572,7 @@
             }
             if (result.winner === 1) wins1++;
             else wins2++;
-            usedSets.push({ winner: result.winner });
+            usedSets.push({ a: result.a, b: result.b, winner: result.winner });
             if (wins1 >= winsNeeded || wins2 >= winsNeeded) break;
           }
           const complete = wins1 >= winsNeeded || wins2 >= winsNeeded;
@@ -803,11 +600,12 @@
               playerId,
               name: this.getPlayerName(playerId),
               played: 0, wins: 0, losses: 0,
-              setsFor: 0, setsAgainst: 0
+              setsFor: 0, setsAgainst: 0,
+              pointsFor: 0, pointsAgainst: 0
             });
           });
           this.getGroupMatches(groupId).forEach(match => {
-            const result = this.getMatchResult(match, this.groupWinsNeeded);
+            const result = this.getMatchResult(match, 2);
             if (!result.complete) return;
             const one = stats.get(match.player1Id);
             const two = stats.get(match.player2Id);
@@ -817,19 +615,28 @@
             if (result.winnerSide === 1) { one.wins++; two.losses++; }
             else { two.wins++; one.losses++; }
             result.usedSets.forEach(set => {
-              if (set.winner === 1) { one.setsFor++; two.setsAgainst++; }
-              else { two.setsFor++; one.setsAgainst++; }
+              one.setsFor += 1;
+              two.setsAgainst += 1;
+              two.setsFor += 1;
+              one.setsAgainst += 1;
+              one.pointsFor += set.a;
+              one.pointsAgainst += set.b;
+              two.pointsFor += set.b;
+              two.pointsAgainst += set.a;
             });
           });
           const rows = [...stats.values()];
-          rows.forEach(row => { row.setDifference = row.setsFor - row.setsAgainst; });
-          rows.sort((a, b) => b.wins - a.wins || b.setDifference - a.setDifference || b.setsFor - a.setsFor || a.name.localeCompare(b.name, 'pl'));
+          rows.forEach(row => {
+            row.setDifference = row.setsFor - row.setsAgainst;
+            row.pointDifference = row.pointsFor - row.pointsAgainst;
+          });
+          rows.sort((a, b) => b.wins - a.wins || b.setDifference - a.setDifference || b.pointDifference - a.pointDifference || b.setsFor - a.setsFor || a.name.localeCompare(b.name, 'pl'));
           return rows;
         },
 
         isGroupComplete(groupId) {
           const matches = this.getGroupMatches(groupId);
-          return matches.length > 0 && matches.every(match => this.getMatchResult(match, this.groupWinsNeeded).complete);
+          return matches.length > 0 && matches.every(match => this.getMatchResult(match, 2).complete);
         },
 
         get allMatchesCount() {
@@ -845,7 +652,7 @@
             if (standings[0]) firstPlaces.push({ ...standings[0], groupId: group.id, groupPlace: 1 });
             if (standings[1]) secondPlaces.push({ ...standings[1], groupId: group.id, groupPlace: 2 });
           });
-          const compare = (a, b) => b.wins - a.wins || b.setDifference - a.setDifference || b.setsFor - a.setsFor || a.name.localeCompare(b.name, 'pl');
+          const compare = (a, b) => b.wins - a.wins || b.setDifference - a.setDifference || b.pointDifference - a.pointDifference || b.setsFor - a.setsFor || a.name.localeCompare(b.name, 'pl');
           firstPlaces.sort(compare);
           secondPlaces.sort(compare);
           const all = [...firstPlaces, ...secondPlaces];
@@ -887,7 +694,7 @@
               roundIndex: 0,
               side1: slots[index],
               side2: slots[index + 1],
-              sets: this.makeEmptySets(this.knockoutMaxSets)
+              sets: this.makeEmptySets(5)
             });
           }
           const rounds = [{ id: this.makeId(), title: this.roundTitle(size), matches: firstMatches }];
@@ -904,7 +711,7 @@
                 roundIndex,
                 side1: { type: 'winner', matchId: previous[index].id },
                 side2: { type: 'winner', matchId: previous[index + 1].id },
-                sets: this.makeEmptySets(this.knockoutMaxSets)
+                sets: this.makeEmptySets(5)
               });
             }
             remainingSlots = remainingSlots / 2;
@@ -949,7 +756,7 @@
         },
 
         hasKnockoutScores() {
-          return this.knockoutRounds.some(round => round.matches.some(match => match.sets.some(set => set.winner !== '' && set.winner != null)));
+          return this.knockoutRounds.some(round => round.matches.some(match => match.sets.some(set => (set.a !== '' && set.a != null) || (set.b !== '' && set.b != null))));
         },
 
         findKnockoutMatch(matchId) {
@@ -979,7 +786,7 @@
           if (one.playerId && !two.playerId) return { ready: true, complete: true, bye: true, winnerPlayerId: one.playerId, winnerSide: 1 };
           if (!one.playerId && two.playerId) return { ready: true, complete: true, bye: true, winnerPlayerId: two.playerId, winnerSide: 2 };
           if (!one.playerId || !two.playerId) return { ready: true, complete: false, bye: false, winnerPlayerId: null };
-          const result = this.getMatchResult({ ...match, player1Id: one.playerId, player2Id: two.playerId }, this.knockoutWinsNeeded);
+          const result = this.getMatchResult({ ...match, player1Id: one.playerId, player2Id: two.playerId }, 3);
           return { ...result, ready: true, bye: false, winnerPlayerId: result.complete ? (result.winnerSide === 1 ? one.playerId : two.playerId) : null };
         },
 
@@ -1029,7 +836,7 @@
           this.syncMessage = this.hasUnsavedChanges || this.dataMissing
             ? 'Token zapisany – kliknij „Zapisz zmiany”, aby wysłać dane'
             : 'Token zapisany w tej przeglądarce';
-          this.syncColor = this.hasUnsavedChanges || this.dataMissing ? '#f59e0b' : '#22c55e';
+          this.syncColor = this.hasUnsavedChanges || this.dataMissing ? '#f59e0b' : '#10b981';
         },
 
         async loadData(silent = false) {
@@ -1054,8 +861,6 @@
             if (response.status === 404) {
               this.dataMissing = true;
               this.players = [];
-              this.settings = this.normalizeSettings({});
-              this.settingsDraft = { ...this.settings };
               this.groups = [];
               this.groupMatches = [];
               this.knockoutRounds = [];
@@ -1069,7 +874,7 @@
             if (!response.ok) throw new Error(`HTTP ${response.status} przy pobieraniu danych Gist`);
 
             const data = await response.json();
-            if (data.tournamentType !== 'darts') throw new Error('Plik Gist zawiera dane innego turnieju lub nieprawidłowy format.');
+            if (data.tournamentType !== 'table-tennis') throw new Error('Plik Gist zawiera dane innego turnieju lub nieprawidłowy format.');
 
             // Nie przebudowujemy widoku, jeśli serwer zwrócił tę samą wersję danych.
             const remoteVersion = `${data.updatedAt || ''}:${JSON.stringify(data)}`;
@@ -1097,19 +902,17 @@
         },
 
         applyData(data) {
-          this.settings = this.normalizeSettings(data.settings || {});
-          this.settingsDraft = { ...this.settings };
           this.players = Array.isArray(data.players) ? data.players : [];
           this.groups = Array.isArray(data.groups) ? data.groups : [];
           this.groupMatches = Array.isArray(data.groupMatches) ? data.groupMatches.map(match => ({
             ...match,
-            sets: Array.isArray(match.sets) ? [...match.sets, ...this.makeEmptySets(Math.max(0, this.groupMaxSets - match.sets.length))].slice(0, this.groupMaxSets) : this.makeEmptySets(this.groupMaxSets)
+            sets: Array.isArray(match.sets) ? [...match.sets, ...this.makeEmptySets(Math.max(0, 3 - match.sets.length))].slice(0, 3) : this.makeEmptySets(3)
           })) : [];
           this.knockoutRounds = Array.isArray(data.knockoutRounds) ? data.knockoutRounds.map(round => ({
             ...round,
             matches: Array.isArray(round.matches) ? round.matches.map(match => ({
               ...match,
-              sets: Array.isArray(match.sets) ? [...match.sets, ...this.makeEmptySets(Math.max(0, this.knockoutMaxSets - match.sets.length))].slice(0, this.knockoutMaxSets) : this.makeEmptySets(this.knockoutMaxSets)
+              sets: Array.isArray(match.sets) ? [...match.sets, ...this.makeEmptySets(Math.max(0, 5 - match.sets.length))].slice(0, 5) : this.makeEmptySets(5)
             })) : []
           })) : [];
           this.qualifiersAtDraw = Array.isArray(data.qualifiersAtDraw) ? data.qualifiersAtDraw : [];
@@ -1117,10 +920,9 @@
 
         getDataSnapshot() {
           return {
-            tournamentType: 'darts',
+            tournamentType: 'table-tennis',
             schemaVersion: 1,
             updatedAt: new Date().toISOString(),
-            settings: this.settings,
             players: this.players,
             groups: this.groups,
             groupMatches: this.groupMatches,
@@ -1211,7 +1013,7 @@
                   const resetText = resetAt ? ` Limit ${resource || 'API'} powinien odnowić się około ${new Date(Number(resetAt) * 1000).toLocaleTimeString('pl-PL')}.` : '';
                   throw new Error(`HTTP 403 – limit GitHub (${resource || 'API'}): ${apiMessage}.${retryAfter ? ` Spróbuj ponownie za ${retryAfter} s.` : ''}${resetText}`);
                 }
-                throw new Error(`HTTP 403 – GitHub odrzucił zapis: ${apiMessage}. Sprawdź, czy token używany na stronie DARTA ma uprawnienie „Gists: Write” i nie został unieważniony.`);
+                throw new Error(`HTTP 403 – GitHub odrzucił zapis: ${apiMessage}. Sprawdź, czy token używany na stronie TENISA STOŁOWEGO ma uprawnienie „Gists: Write” i nie został unieważniony.`);
               }
               throw new Error(`HTTP ${response.status}: ${apiMessage}`);
             }
@@ -1220,7 +1022,7 @@
             if (this.editVersion === versionAtStart) {
               this.hasUnsavedChanges = false;
               this.syncMessage = `Zapisano dane turnieju · ${new Date().toLocaleTimeString('pl-PL')}`;
-              this.syncColor = '#22c55e';
+              this.syncColor = '#10b981';
             } else {
               this.hasUnsavedChanges = true;
               this.syncMessage = 'Zapisano poprzednią wersję, ale pojawiły się nowe zmiany – kliknij ponownie „Zapisz zmiany”';
